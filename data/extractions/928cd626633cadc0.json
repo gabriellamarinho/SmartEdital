@@ -1,0 +1,57 @@
+{
+  "numero_edital": "EDITAL REI/IFPE nº 039, DE 12 DE AGOSTO DE 2025",
+  "orgao": "Instituto Federal de Educação, Ciência e Tecnologia de Pernambuco",
+  "titulo": "Concurso Público para Técnico-Administrativos em Educação",
+  "objeto": "Concurso público para provimento de vagas de Técnico-Administrativos em Educação do IFPE",
+  "publico_alvo": "Candidatos que atendam aos requisitos do cargo, incluindo formação exigida, idade mínima de 18 anos, quitação com obrigações militares e eleitorais, registro em conselho de classe quando couber, aptidão física e mental",
+  "vagas": "Vagas imediatas e cadastro reserva distribuídas entre Ampla Concorrência, Pessoas Pretas e Pardas (25%), Indígenas (3%), Quilombolas (2%) e Pessoas com Deficiência, conforme Anexos I, V e IV",
+  "valor_beneficio": null,
+  "cronograma": [
+    {
+      "etapa": "Publicação do resultado final da análise dos recursos contra indeferimento da solicitação de isenção da taxa de inscrição",
+      "data": "01/09/2025"
+    },
+    {
+      "etapa": "Último dia para pagamento da taxa de inscrição",
+      "data": "09/09/2025"
+    },
+    {
+      "etapa": "Publicação do resultado preliminar das inscrições confirmadas e por reserva de vaga escolhida",
+      "data": "12/09/2025"
+    },
+    {
+      "etapa": "Período de interposição de recurso do resultado preliminar das inscrições confirmadas",
+      "data": "15/09/2025"
+    },
+    {
+      "etapa": "Publicação do resultado final das inscrições confirmadas e análise dos recursos",
+      "data": "19/09/2025"
+    }
+  ],
+  "requisitos": [
+    "Ter idade mínima de 18 anos (p. 20)",
+    "Estar quite com as obrigações militares e eleitorais (p. 20)",
+    "Possuir a formação exigida para ingresso, conforme cargo/eixo profissional previsto no Anexo I (p. 20)",
+    "Estar devidamente registrado no conselho de classe competente, quando couber, e quite com as obrigações legais do órgão fiscalizador (p. 20)",
+    "Possuir aptidão física e mental para o exercício do cargo, averiguada em exame médico admissional (p. 20)",
+    "Ter Cadastro de Pessoa Física (CPF) e documento de identificação com foto (p. 3)",
+    "Preencher integralmente o Formulário de Inscrição (p. 3)",
+    "Efetuar o pagamento da taxa de inscrição no valor correspondente ao cargo (p. 3)"
+  ],
+  "documentos_exigidos": [
+    "Documento de identificação civil expedido por órgão público reconhecido, com foto (p. 3, 12)",
+    "CPF (p. 3)",
+    "Comprovante de pagamento da taxa de inscrição (p. 3)",
+    "Para candidatos indígenas: documento de identificação civil com indicação de pertencimento étnico e documento de comunidade indígena ou instituição representativa assinado por no mínimo 3 integrantes indígenas, conforme Anexo VII (p. 12)",
+    "Para candidatos quilombolas: autodeclaração e documentos comprobatórios conforme legislação (p. 12)",
+    "Para candidatos com deficiência: laudo médico e parecer da Comissão de Avaliação Biopsicossocial (p. 14)"
+  ],
+  "criterios_selecao": [
+    "Prova objetiva de conhecimentos gerais e específicos conforme cargo (p. 39, 50)",
+    "Classificação por nota, observando reserva de vagas e alternância de nomeação conforme Anexos V e IV (p. 56, 60, 62)",
+    "Eliminação de candidatos não classificados no número máximo de aprovados previsto no Anexo II do Decreto Federal nº 9.739/2019 (p. 19)",
+    "Validação de autodeclaração étnico-racial e de deficiência por comissões específicas (p. 12, 14)"
+  ],
+  "como_se_inscrever": "Acessar o sítio da FUNCERN (https://funcern.br/concursos/ifpe-tae-2025), preencher integralmente o Formulário de Inscrição (https://inscricoes.funcern.org/e/ifpe-tae-2025) e efetuar o pagamento da taxa via Pix ou Boleto Bancário durante o período previsto no cronograma (Anexo IV) (p. 3)",
+  "recursos_e_contato": "Recursos contra resultado preliminar de inscrições e isenção de taxa devem ser interpostos na Área do Candidato (https://inscricoes.funcern.org/e/ifpe-tae-2025) nos prazos do Anexo IV; contato via portal da FUNCERN (https://funcern.br/concursos/ifpe-tae-2025) (p. 4, 53)"
+}
