@@ -19,3 +19,19 @@ class EditalExtraido(BaseModel):
     documentos_exigidos: List[str] = Field(default_factory=list)
     valor_bolsa_ou_beneficio: Optional[str] = None
     link_inscricao: Optional[str] = None
+
+    # Campos extras que o extrator RAG já produzia (e o Streamlit exibia)
+    numero_edital: Optional[str] = None
+    publico_alvo: Optional[str] = None
+    vagas: Optional[str] = None
+    criterios_selecao: List[str] = Field(default_factory=list)
+    como_se_inscrever: Optional[str] = None
+    recursos_e_contato: Optional[str] = None
+
+
+class EditalResumo(BaseModel):
+    """Item da lista de editais já extraídos."""
+    doc_id: str
+    titulo: str
+    orgao_responsavel: str
+    arquivo_origem: Optional[str] = None

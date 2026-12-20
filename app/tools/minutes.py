@@ -1,10 +1,14 @@
-import json
+"""Ferramenta `resumir_ata`: decisões, encaminhamentos e responsáveis."""
+from app.core.extractor import ExtractionError, parse_json_response
 from app.schemas.ata import AtaResumida
+
+ATA_MAX_CHARS = 60_000
 
 
 def resumir_ata(texto_ata: str, llm_client) -> AtaResumida:
     prompt = f"""
 Você é um assistente especialista em atas de reunião.
+Use SOMENTE o conteúdo da ata. Se responsável ou prazo não constarem, use "Não definido".
 Extraia APENAS um JSON válido com:
 {{
   "titulo_reuniao": "...",
@@ -18,8 +22,10 @@ Extraia APENAS um JSON válido com:
 }}
 
 Ata:
-{texto_ata}
+{texto_ata[:ATA_MAX_CHARS]}
 """
-    resposta_bruta = llm_client.chat(prompt)
-    dados = json.loads(resposta_bruta)
-    return AtaResumida.model_validate(dados)
+    try:
+        dados = parse_json_response(llm_client.chat(prompt))
+        return AtaResumida.model_validate(dados)
+    except ValueError as e:
+        raise ExtractionError(f"O modelo não devolveu um resumo válido: {str(e)[:200]}") from e

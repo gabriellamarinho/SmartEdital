@@ -18,11 +18,14 @@ class Settings:
     UPLOAD_DIR: str = str(BASE_DIR / os.getenv("UPLOAD_DIR", "data/uploads"))
     CHROMA_DIR: str = str(BASE_DIR / os.getenv("CHROMA_DIR", "data/chroma"))
     EXTRACTION_DIR: str = str(BASE_DIR / os.getenv("EXTRACTION_DIR", "data/extractions"))
+    INBOX_DIR: str = str(BASE_DIR / os.getenv("INBOX_DIR", "data/inbox_editais"))  # pasta monitorada
+    CHECKUP_DIR: str = str(BASE_DIR / os.getenv("CHECKUP_DIR", "data/docs_usuario"))  # docs do estudante
+    PERFIL_PATH: str = str(BASE_DIR / os.getenv("PERFIL_PATH", "data/perfil_usuario.json"))
 
     # ---------- LLM ----------NVIDIA 
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "nvidia").lower()
 
-    NVIDIA_API_KEY: str = os.getenv("NVIDIA_API_KEY", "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")
+    NVIDIA_API_KEY: str = os.getenv("NVIDIA_API_KEY", "")
     NVIDIA_BASE_URL: str = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
     NVIDIA_MODEL: str = os.getenv("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
 
@@ -49,5 +52,11 @@ class Settings:
 
 settings = Settings()
 
-for _d in (settings.UPLOAD_DIR, settings.CHROMA_DIR, settings.EXTRACTION_DIR):
+for _d in (
+    settings.UPLOAD_DIR,
+    settings.CHROMA_DIR,
+    settings.EXTRACTION_DIR,
+    settings.INBOX_DIR,
+    settings.CHECKUP_DIR,
+):
     os.makedirs(_d, exist_ok=True)
