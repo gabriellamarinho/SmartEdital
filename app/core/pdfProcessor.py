@@ -42,6 +42,12 @@ def _clean(text: str) -> str:
     return text.strip()
 
 
+def extract_text(file_path: str | Path) -> str:
+    """Extrai e limpa o texto de todas as paginas de um PDF."""
+    pages = PyPDFLoader(str(file_path)).load()
+    return "\n\n".join(_clean(p.page_content) for p in pages if p.page_content.strip())
+
+
 def process_pdf(file_path: str | Path, doc_id: str, filename: str) -> ProcessedPDF:
     """Lê o PDF, limpa o texto, preserva página como metadado e faz o chunking."""
     pages = PyPDFLoader(str(file_path)).load()

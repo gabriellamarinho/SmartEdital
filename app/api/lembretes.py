@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 
 from app.schemas.checkup import LembreteRequest
-from app.tools.calendar import gerar_conteudo_ics, validar_periodo
+from app.tools.tools.calendar import gerar_conteudo_ics, validar_periodo
 
 router = APIRouter(prefix="/lembretes", tags=["Lembretes (.ics)"])
 

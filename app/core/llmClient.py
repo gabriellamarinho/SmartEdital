@@ -79,3 +79,10 @@ class LLMClient:
 
     def describe(self) -> str:
         return f"{self.provider} · {self.model}"
+    def chat(self, prompt: str, temperature: float = 0.1, max_tokens: int = 4096) -> str:
+        """Atalho para receber uma string simples e retornar texto limpo."""
+        return self.complete(
+            [{"role": "user", "content": prompt}],
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )

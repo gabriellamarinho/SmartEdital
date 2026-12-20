@@ -12,7 +12,7 @@ from app.core.extractor import (
 )
 from app.core.pdfProcessor import process_pdf
 from app.schemas.edital import DataImportante, EditalExtraido, EditalResumo
-from app.tools.watcher import EXTRACTIONS_DIR, localizar_pdf
+from app.tools.tools.watcher import EXTRACTIONS_DIR, localizar_pdf
 
 _URL_RE = re.compile(r"https?://[^\s)>\]]+")
 

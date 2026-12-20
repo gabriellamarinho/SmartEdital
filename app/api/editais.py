@@ -3,9 +3,9 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from app.deps import get_llm, get_rag
 from app.schemas.chat import PerguntaRequest, RespostaPergunta
 from app.schemas.edital import EditalExtraido, EditalResumo
-from app.tools.extract import carregar_edital, extrair_edital, listar_editais_extraidos
-from app.tools.perguntas import responder_pergunta
-from app.tools.watcher import listar_novos_editais, salvar_na_inbox
+from app.tools.tools.extract import carregar_edital, extrair_edital, listar_editais_extraidos
+from app.tools.tools.perguntas import responder_pergunta
+from app.tools.tools.watcher import listar_novos_editais, salvar_na_inbox
 
 router = APIRouter(prefix="/editais", tags=["Editais"])
 

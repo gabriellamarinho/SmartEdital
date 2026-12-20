@@ -3,10 +3,11 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
+# from app.core.pdfProcessor import extract_text
 from app.core.pdfProcessor import extract_text
 from app.deps import get_llm
 from app.schemas.ata import AtaResumida
-from app.tools.minutes import resumir_ata
+from app.tools.tools.minutes import resumir_ata
 
 router = APIRouter(prefix="/atas", tags=["Atas"])
 

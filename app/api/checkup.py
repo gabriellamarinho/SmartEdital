@@ -1,6 +1,3 @@
-import tempfile
-from pathlib import Path
-
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 
@@ -10,8 +7,8 @@ from app.core.pdfProcessor import extract_text
 from app.deps import get_llm
 from app.schemas.checkup import CheckupDocumentos, ItemChecklist
 from app.schemas.edital import EditalExtraido
-from app.tools.checkup_pdf import gerar_pdf_checklist
-from app.tools.doc_checkup import (
+from app.tools.tools.checkup_pdf import gerar_pdf_checklist
+from app.tools.tools.doc_checkup import (
     CHECKUP_DIR,
     _salvar_checklist,
     carregar_checklist,
