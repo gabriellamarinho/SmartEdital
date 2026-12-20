@@ -1,7 +1,7 @@
 """Ferramenta `extrair_edital`: RAG + LLM -> EditalExtraido (Pydantic)."""
 import re
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from app.core.extractor import (
     Edital,
@@ -10,9 +10,10 @@ from app.core.extractor import (
     load_saved,
     save_extraction,
 )
+from app.core.llmClient import LLMError
 from app.core.pdfProcessor import process_pdf
 from app.schemas.edital import DataImportante, EditalExtraido, EditalResumo
-from app.tools.tools.watcher import EXTRACTIONS_DIR, localizar_pdf
+from app.tools.tools.watcher import EXTRACTIONS_DIR, listar_novos_editais, localizar_pdf
 
 _URL_RE = re.compile(r"https?://[^\s)>\]]+")
 
@@ -82,17 +83,56 @@ def extrair_edital(doc_id: str, rag, llm, forcar: bool = False) -> EditalExtraid
         if pronto:
             return pronto
 
-    pdf: Optional[Path] = localizar_pdf(doc_id)
-    if not rag.is_indexed(doc_id):
-        if pdf is None:
-            raise FileNotFoundError(f"PDF do edital {doc_id} não encontrado na pasta monitorada.")
-        proc = process_pdf(pdf, doc_id, pdf.name)
-        if proc.is_scanned:
-            raise ExtractionError(
-                "Este PDF parece ser escaneado (sem texto). Use um PDF com texto selecionável ou aplique OCR antes."
-            )
-        rag.index_document(doc_id, proc.chunks)
+    pdf = garantir_indexado(doc_id, rag)
 
     resultado = EditalExtractor(rag, llm).extract(doc_id)
     save_extraction(doc_id, resultado.edital)
     return converter(resultado.edital, doc_id, pdf.name if pdf else None)
+
+
+def garantir_indexado(doc_id: str, rag) -> Optional[Path]:
+    """Indexa o PDF quando necessário, permitindo perguntas antes da extração estruturada."""
+    pdf = localizar_pdf(doc_id)
+    if rag.is_indexed(doc_id):
+        return pdf
+    if pdf is None:
+        raise FileNotFoundError(f"PDF do edital {doc_id} não encontrado na pasta monitorada.")
+
+    proc = process_pdf(pdf, doc_id, pdf.name)
+    if proc.is_scanned:
+        raise ExtractionError(
+            "Este PDF parece ser escaneado (sem texto). Use um PDF com texto selecionável ou aplique OCR antes."
+        )
+    rag.index_document(doc_id, proc.chunks)
+    return pdf
+
+
+def processar_novos_editais(rag, llm) -> List[Dict[str, str]]:
+    """Processa PDFs pendentes e para quando o provedor LLM falha."""
+    resultados: List[Dict[str, str]] = []
+    pendentes = listar_novos_editais()
+    for indice, item in enumerate(pendentes):
+        base = {"doc_id": item["doc_id"], "arquivo": item["arquivo"]}
+        try:
+            edital = extrair_edital(item["doc_id"], rag, llm)
+            resultados.append(
+                {
+                    **base,
+                    "status": "ok",
+                    "titulo": edital.titulo,
+                }
+            )
+        except LLMError as error:
+            resultados.append({**base, "status": "erro", "erro": str(error)})
+            for restante in pendentes[indice + 1 :]:
+                resultados.append(
+                    {
+                        "doc_id": restante["doc_id"],
+                        "arquivo": restante["arquivo"],
+                        "status": "nao_processado",
+                    }
+                )
+            break
+        except (ExtractionError, FileNotFoundError) as error:
+            resultados.append({**base, "status": "erro", "erro": str(error)})
+    return resultados

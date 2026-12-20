@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 
@@ -5,8 +7,7 @@ from app.core.extractor import ExtractionError
 from app.core.llmClient import LLMError
 from app.core.pdfProcessor import extract_text
 from app.deps import get_llm
-from app.schemas.checkup import CheckupDocumentos, ItemChecklist
-from app.schemas.edital import EditalExtraido
+from app.schemas.checkup import CheckupDocumentos, GerarChecklistRequest, ItemChecklist
 from app.tools.tools.checkup_pdf import gerar_pdf_checklist
 from app.tools.tools.doc_checkup import (
     CHECKUP_DIR,
@@ -17,8 +18,10 @@ from app.tools.tools.doc_checkup import (
     validar_id,
     validar_pdf_enviado,
 )
+from app.tools.tools.extract import carregar_edital
 
 router = APIRouter(prefix="/checkup", tags=["Checkup de Documentos"])
+log = logging.getLogger("smartedital.checkup")
 
 
 def _carregar_ou_404(doc_id: str) -> CheckupDocumentos:
@@ -32,16 +35,35 @@ def _carregar_ou_404(doc_id: str) -> CheckupDocumentos:
 
 @router.post("/gerar", response_model=CheckupDocumentos)
 def post_gerar_checklist(
-    edital: EditalExtraido,
+    req: GerarChecklistRequest,
     refazer: bool = Query(False, description="Descarta o checklist atual e recria."),
 ):
     """Cria o checklist (idempotente: devolve o existente, preservando os envios)."""
-    if not edital.doc_id:
-        raise HTTPException(status_code=400, detail="O edital precisa ter doc_id.")
     try:
-        return criar_checklist_do_edital(edital, refazer=refazer)
+        doc_id = validar_id(req.doc_id)
+        edital = carregar_edital(doc_id)
     except ValueError:
         raise HTTPException(status_code=400, detail="Identificador inválido.")
+    if edital is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Edital ainda não extraído. Extraia-o na aba Importar antes de gerar o checklist.",
+        )
+    return criar_checklist_do_edital(edital, refazer=refazer)
+
+
+@router.put("/{doc_id}", response_model=CheckupDocumentos)
+def put_checklist(doc_id: str, checklist: CheckupDocumentos):
+    """Persiste as alterações feitas pelo usuário no checklist."""
+    try:
+        doc_id = validar_id(doc_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Identificador inválido.")
+    if checklist.doc_id != doc_id:
+        raise HTTPException(status_code=400, detail="O checklist não corresponde ao edital informado.")
+    _carregar_ou_404(doc_id)
+    _salvar_checklist(checklist)
+    return checklist
 
 
 @router.get("/{doc_id}", response_model=CheckupDocumentos)
@@ -77,12 +99,18 @@ def upload_documento_item(doc_id: str, item_id: str, arquivo: UploadFile = File(
 
     # 1) lê o texto do PDF; 2) pede ao LLM para conferir. Se algo falhar, o envio
     # continua registrado (ENVIADO) e o usuário vê o motivo.
+    erro_leitura = False
     try:
         texto = extract_text(destino)
     except Exception:
+        log.exception("Falha ao ler PDF enviado para checklist: doc_id=%s item_id=%s", doc_id, item_id)
         texto = ""
+        erro_leitura = True
 
-    if len(texto.strip()) < 30:
+    if erro_leitura:
+        item.status = "ENVIADO"
+        item.observacao_validacao = "Arquivo recebido, mas não foi possível ler o PDF para validar automaticamente."
+    elif len(texto.strip()) < 30:
         item.status = "ENVIADO"
         item.observacao_validacao = "PDF sem texto legível (possivelmente escaneado): não foi possível validar automaticamente."
     else:

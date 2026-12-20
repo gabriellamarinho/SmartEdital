@@ -4,6 +4,27 @@ export interface NovoEdital {
   caminho: string
 }
 
+export interface EditalResumo {
+  doc_id: string
+  titulo: string
+  orgao_responsavel: string
+  arquivo_origem?: string | null
+}
+
+export interface ResultadoProcessamento {
+  doc_id: string
+  arquivo: string
+  status: 'ok' | 'erro' | 'nao_processado'
+  titulo?: string
+  erro?: string
+}
+
+export interface FonteResposta {
+  pagina?: number | null
+  similaridade: number
+  trecho: string
+}
+
 export interface DataImportante {
   evento: string
   data: string
@@ -21,6 +42,12 @@ export interface EditalExtraido {
   documentos_exigidos: string[]
   valor_bolsa_ou_beneficio?: string | null
   link_inscricao?: string | null
+  numero_edital?: string | null
+  publico_alvo?: string | null
+  vagas?: string | null
+  criterios_selecao?: string[]
+  como_se_inscrever?: string | null
+  recursos_e_contato?: string | null
 }
 
 export type SituacaoRequisito = 'ATENDIDO' | 'PARCIAL' | 'NAO_ATENDIDO' | 'NAO_SEI'
@@ -32,12 +59,12 @@ export interface RespostaRequisito {
 }
 
 export interface PerfilUsuario {
-  nome?: string
-  cidade?: string
-  estado?: string
-  escolaridade?: string
-  area_atuacao?: string
-  resumo_livre?: string
+  nome?: string | null
+  cidade?: string | null
+  estado?: string | null
+  escolaridade?: string | null
+  area_atuacao?: string | null
+  resumo_livre?: string | null
 }
 
 export interface ResultadoElegibilidade {
@@ -53,7 +80,14 @@ export interface ItemChecklist {
   id: string
   nome_documento: string
   obrigatorio: boolean
-  status: 'PENDENTE' | 'ENVIADO' | 'VALIDADO' | 'INCONSISTENTE'
+  status:
+    | 'PENDENTE'
+    | 'TENHO'
+    | 'PROVIDENCIANDO'
+    | 'NAO_SE_APLICA'
+    | 'ENVIADO'
+    | 'VALIDADO'
+    | 'INCONSISTENTE'
   arquivo_enviado?: string | null
   observacao_validacao?: string | null
 }
@@ -66,8 +100,8 @@ export interface CheckupDocumentos {
 
 export interface Encaminhamento {
   acao: string
-  responsavel?: string
-  prazo?: string
+  responsavel?: string | null
+  prazo?: string | null
   status: string
 }
 

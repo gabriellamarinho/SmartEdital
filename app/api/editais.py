@@ -1,9 +1,17 @@
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
+from app.core.extractor import ExtractionError
+from app.core.llmClient import LLMError
 from app.deps import get_llm, get_rag
 from app.schemas.chat import PerguntaRequest, RespostaPergunta
 from app.schemas.edital import EditalExtraido, EditalResumo
-from app.tools.tools.extract import carregar_edital, extrair_edital, listar_editais_extraidos
+from app.tools.tools.extract import (
+    carregar_edital,
+    extrair_edital,
+    garantir_indexado,
+    listar_editais_extraidos,
+    processar_novos_editais,
+)
 from app.tools.tools.perguntas import responder_pergunta
 from app.tools.tools.watcher import listar_novos_editais, salvar_na_inbox
 
@@ -14,6 +22,12 @@ router = APIRouter(prefix="/editais", tags=["Editais"])
 def get_novos_editais():
     """Tool `listar_novos_editais`: PDFs na pasta monitorada ainda sem extração."""
     return {"novos_editais": listar_novos_editais()}
+
+
+@router.post("/processar-novos")
+def post_processar_novos(rag=Depends(get_rag), llm=Depends(get_llm)):
+    """Extrai os editais pendentes da pasta monitorada, um por um."""
+    return {"resultados": processar_novos_editais(rag, llm)}
 
 
 @router.get("", response_model=list[EditalResumo])
@@ -45,6 +59,10 @@ def post_extrair_edital(
         return extrair_edital(doc_id, rag, llm, forcar=forcar)
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+    except ExtractionError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except LLMError as e:
+        raise HTTPException(status_code=e.http_status, detail=str(e))
 
 
 @router.get("/{doc_id}", response_model=EditalExtraido)
@@ -57,6 +75,12 @@ def get_edital(doc_id: str):
 
 @router.post("/{doc_id}/perguntar", response_model=RespostaPergunta)
 def post_perguntar(doc_id: str, req: PerguntaRequest, rag=Depends(get_rag), llm=Depends(get_llm)):
-    if not rag.is_indexed(doc_id):
-        raise HTTPException(status_code=409, detail="Este edital ainda não foi indexado. Extraia-o primeiro.")
-    return responder_pergunta(doc_id, req.pergunta, req.historico, rag, llm)
+    try:
+        garantir_indexado(doc_id, rag)
+        return responder_pergunta(doc_id, req.pergunta, req.historico, rag, llm)
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ExtractionError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except LLMError as e:
+        raise HTTPException(status_code=e.http_status, detail=str(e))

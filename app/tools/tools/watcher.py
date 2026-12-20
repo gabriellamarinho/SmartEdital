@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from app.core.config import settings
+from app.core.extractor import load_saved
 
 INBOX_DIR = Path(settings.INBOX_DIR)
 EXTRACTIONS_DIR = Path(settings.EXTRACTION_DIR)
@@ -34,12 +35,17 @@ def id_do_conteudo(conteudo: bytes) -> str:
     return hashlib.sha256(conteudo).hexdigest()[:16]
 
 
+def _extracao_util(doc_id: str) -> bool:
+    salvo = load_saved(doc_id)
+    return salvo is not None and not salvo.vazio()
+
+
 def listar_novos_editais() -> List[Dict[str, str]]:
-    """PDFs da pasta monitorada que ainda não têm extração salva."""
+    """PDFs sem uma extração válida; JSON vazio/corrompido continua pendente."""
     INBOX_DIR.mkdir(parents=True, exist_ok=True)
     EXTRACTIONS_DIR.mkdir(parents=True, exist_ok=True)
 
-    ja_processados = {p.stem for p in EXTRACTIONS_DIR.glob("*.json")}
+    ja_processados = {p.stem for p in EXTRACTIONS_DIR.glob("*.json") if _extracao_util(p.stem)}
     novos = []
     for pdf in sorted(INBOX_DIR.glob("*.pdf")):
         doc_id = _id_do_arquivo(pdf)

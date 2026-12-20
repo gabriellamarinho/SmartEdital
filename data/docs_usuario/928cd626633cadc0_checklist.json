@@ -1,0 +1,54 @@
+{
+  "doc_id": "928cd626633cadc0",
+  "titulo_edital": "Concurso Público para Técnico-Administrativos em Educação",
+  "itens": [
+    {
+      "id": "91a80666",
+      "nome_documento": "Documento de identificação civil expedido por órgão público reconhecido, com foto (p. 3, 12)",
+      "obrigatorio": true,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "cfab548d",
+      "nome_documento": "CPF (p. 3)",
+      "obrigatorio": true,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "7b40e41e",
+      "nome_documento": "Comprovante de pagamento da taxa de inscrição (p. 3)",
+      "obrigatorio": true,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "e4fffc2e",
+      "nome_documento": "Para candidatos indígenas: documento de identificação civil com indicação de pertencimento étnico e documento de comunidade indígena ou instituição representativa assinado por no mínimo 3 integrantes indígenas, conforme Anexo VII (p. 12)",
+      "obrigatorio": true,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "61763863",
+      "nome_documento": "Para candidatos quilombolas: autodeclaração e documentos comprobatórios conforme legislação (p. 12)",
+      "obrigatorio": true,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "278842bb",
+      "nome_documento": "Para candidatos com deficiência: laudo médico e parecer da Comissão de Avaliação Biopsicossocial (p. 14)",
+      "obrigatorio": true,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    }
+  ]
+}

@@ -6,9 +6,21 @@ class ItemChecklist(BaseModel):
     id: str
     nome_documento: str
     obrigatorio: bool = True
-    status: Literal["PENDENTE", "ENVIADO", "VALIDADO", "INCONSISTENTE"] = "PENDENTE"
+    status: Literal[
+        "PENDENTE",
+        "TENHO",
+        "PROVIDENCIANDO",
+        "NAO_SE_APLICA",
+        "ENVIADO",
+        "VALIDADO",
+        "INCONSISTENTE",
+    ] = "PENDENTE"
     arquivo_enviado: Optional[str] = None
     observacao_validacao: Optional[str] = None
+
+
+class GerarChecklistRequest(BaseModel):
+    doc_id: str = Field(..., min_length=1)
 
 
 class CheckupDocumentos(BaseModel):

@@ -13,12 +13,18 @@ from app.schemas.checkup import CheckupDocumentos
 
 _ROTULO = {
     "PENDENTE": "Pendente",
+    "TENHO": "Já tenho",
+    "PROVIDENCIANDO": "Providenciando",
+    "NAO_SE_APLICA": "Não se aplica",
     "ENVIADO": "Enviado",
     "VALIDADO": "Validado",
     "INCONSISTENTE": "Inconsistente",
 }
 _COR = {
     "PENDENTE": "#b45309",
+    "TENHO": "#047857",
+    "PROVIDENCIANDO": "#b45309",
+    "NAO_SE_APLICA": "#64748b",
     "ENVIADO": "#0369a1",
     "VALIDADO": "#047857",
     "INCONSISTENTE": "#be123c",
@@ -65,7 +71,7 @@ def gerar_pdf_checklist(checklist: CheckupDocumentos) -> bytes:
                     extra.append(escape(i.observacao_validacao))
                 nome += '<br/><font size="8" color="#64748b">' + "<br/>".join(extra) + "</font>"
             linhas.append([
-                "[x]" if i.status == "VALIDADO" else "[  ]",
+                "[x]" if i.status in ("TENHO", "VALIDADO") else "[  ]",
                 Paragraph(nome, cel),
                 "Sim" if i.obrigatorio else "Não",
                 Paragraph(f'<font color="{_COR[i.status]}"><b>{_ROTULO[i.status]}</b></font>', cel),

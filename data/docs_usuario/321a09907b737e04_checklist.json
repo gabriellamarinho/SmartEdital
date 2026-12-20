@@ -1,0 +1,78 @@
+{
+  "doc_id": "321a09907b737e04",
+  "titulo_edital": "Processo Seletivo de Ingresso 2026.1",
+  "itens": [
+    {
+      "id": "35f640c1",
+      "nome_documento": "CPF e documento oficial de identificação com foto (p. 6)",
+      "obrigatorio": true,
+      "status": "PROVIDENCIANDO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "8602c063",
+      "nome_documento": "Histórico escolar do ensino fundamental ou documento equivalente; ou Certificado de conclusão do ensino fundamental (ficha 18); ou Certificado do Encceja (para técnicos integrados) (p. 18)",
+      "obrigatorio": true,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "0a060d70",
+      "nome_documento": "Certificado de conclusão do ensino médio (para técnicos subsequentes e graduação) (p. 20)",
+      "obrigatorio": true,
+      "status": "ENVIADO",
+      "arquivo_enviado": "321a09907b737e04_0a060d70_Vite_App.pdf",
+      "observacao_validacao": "Arquivo recebido, mas a validação automática falhou: Falha ao chamar o LLM (nvidia/nvidia/nemotron-3-ultra-550b-a55b), HTTP 400: o provedor rejeitou a requisição; confira o modelo/base URL e os parâmetros enviados"
+    },
+    {
+      "id": "ed45090f",
+      "nome_documento": "Certificado de conclusão do ensino médio obtido através do Enem com: nome completo, edição do Enem, CPF, pontuações, identificação da instituição certificadora, assinatura da autoridade certificadora (p. 20)",
+      "obrigatorio": true,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "fd564abf",
+      "nome_documento": "Certificado de conclusão do ensino fundamental ou médio obtido através do Encceja com: nome completo, edição(ões) do Encceja, CPF, pontuações, identificação da instituição certificadora, assinatura da autoridade certificadora (p. 20)",
+      "obrigatorio": true,
+      "status": "ENVIADO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "5f369393",
+      "nome_documento": "Documentos para verificação de autodeclaração de cotistas raciais conforme anexos C, D, E (p. 28)",
+      "obrigatorio": true,
+      "status": "VALIDADO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "7b847e58",
+      "nome_documento": "Laudo médico com CID para pessoas com deficiência (p. 9)",
+      "obrigatorio": true,
+      "status": "PROVIDENCIANDO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "e09a4452",
+      "nome_documento": "Documentação para solicitação de isenção da taxa de inscrição conforme Anexo F (p. 28)",
+      "obrigatorio": true,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    },
+    {
+      "id": "ab74a752-9f80-4a6f-a728-18f6f147bca5",
+      "nome_documento": "novco",
+      "obrigatorio": false,
+      "status": "TENHO",
+      "arquivo_enviado": null,
+      "observacao_validacao": null
+    }
+  ]
+}

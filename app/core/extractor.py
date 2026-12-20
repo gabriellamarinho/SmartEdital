@@ -77,6 +77,18 @@ class Edital(BaseModel):
             return []
         return [{"etapa": x} if isinstance(x, str) else x for x in v]
 
+    def vazio(self) -> bool:
+        return not any(
+            [
+                self.titulo,
+                self.numero_edital,
+                self.objeto,
+                self.requisitos,
+                self.documentos_exigidos,
+                self.cronograma,
+            ]
+        )
+
 
 @dataclass
 class ExtractionResult:
@@ -88,13 +100,21 @@ class ExtractionResult:
 # --------------------------------------------------------------------------- #
 # Utilidades
 # --------------------------------------------------------------------------- #
-def parse_json_response(text: str) -> dict:
+def parse_json_response(text: str, desembrulhar: bool = False) -> dict:
     """Extrai o objeto JSON de uma resposta de LLM (tolera ```json e texto extra)."""
     text = re.sub(r"```(?:json)?", "", text or "").strip()
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end <= start:
         raise ValueError("nenhum objeto JSON encontrado")
-    return json.loads(text[start : end + 1])
+    dados = json.loads(text[start : end + 1])
+    if desembrulhar:
+        while (
+            isinstance(dados, dict)
+            and len(dados) == 1
+            and isinstance(next(iter(dados.values())), dict)
+        ):
+            dados = next(iter(dados.values()))
+    return dados
 
 
 def build_checklist_md(ed: Edital) -> str:
@@ -115,7 +135,12 @@ def extraction_path(doc_id: str) -> Path:
 
 def load_saved(doc_id: str) -> Optional[Edital]:
     p = extraction_path(doc_id)
-    return Edital.model_validate_json(p.read_text(encoding="utf-8")) if p.exists() else None
+    if not p.exists():
+        return None
+    try:
+        return Edital.model_validate_json(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
 
 
 def save_extraction(doc_id: str, ed: Edital) -> None:
@@ -142,7 +167,9 @@ class EditalExtractor:
         edital = None
         for attempt in range(2):  # 1 tentativa + 1 reparo
             try:
-                edital = Edital.model_validate(parse_json_response(raw))
+                edital = Edital.model_validate(parse_json_response(raw, desembrulhar=True))
+                if edital.vazio():
+                    raise ValueError("o JSON veio sem dados úteis do edital")
                 break
             except (ValueError, ValidationError) as e:
                 if attempt == 1:

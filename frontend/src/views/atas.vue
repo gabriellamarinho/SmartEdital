@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { FileUp } from 'lucide-vue-next'
-import { api } from '@/services/api'
+import { api, getApiErrorMessage, TIMEOUT_LLM } from '@/services/api'
 import type { AtaResumida } from '@/types/edital'
 
 const arquivoAta = ref<File | null>(null)
@@ -26,11 +26,11 @@ async function gerarResumo() {
     formData.append('arquivo', arquivoAta.value)
 
     const { data } = await api.post<AtaResumida>('/atas/resumir', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: TIMEOUT_LLM,
     })
     resumo.value = data
-  } catch (err: any) {
-    erro.value = err?.response?.data?.detail || 'Erro ao resumir a ata. Confira o endpoint POST /atas/resumir.'
+  } catch (err: unknown) {
+    erro.value = getApiErrorMessage(err, 'Erro ao resumir a ata. Confira o endpoint POST /atas/resumir.')
   } finally {
     carregando.value = false
   }
@@ -72,6 +72,18 @@ async function gerarResumo() {
         <p v-if="resumo.data_reuniao" class="text-xs text-slate-500">Data: {{ resumo.data_reuniao }}</p>
       </div>
       <p class="text-sm text-slate-700">{{ resumo.resumo_executivo }}</p>
+
+      <div v-if="resumo.participantes?.length">
+        <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Participantes</h4>
+        <p class="text-sm text-slate-700">{{ resumo.participantes.join(', ') }}</p>
+      </div>
+
+      <div v-if="resumo.decisoes?.length">
+        <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Decisões</h4>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-700">
+          <li v-for="(decisao, index) in resumo.decisoes" :key="index">{{ decisao }}</li>
+        </ul>
+      </div>
 
       <div v-if="resumo.encaminhamentos?.length">
         <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Encaminhamentos</h4>
