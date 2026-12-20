@@ -1,30 +1,42 @@
 {
-  "numero_edital": "Edital nº 12/2026",
-  "orgao": "Pró-Reitoria de Assistência Estudantil",
-  "titulo": "Auxílio Moradia 2026.1",
-  "objeto": "Concessão de auxílio financeiro a estudantes em vulnerabilidade...",
-  "publico_alvo": "Estudantes regularmente matriculados em cursos presenciais",
-  "vagas": "120 vagas",
-  "valor_beneficio": "R$ 300,00 mensais",
+  "numero_edital": "Edital nº 039/2025",
+  "orgao": "Instituto Federal de Educação, Ciência e Tecnologia de Pernambuco",
+  "titulo": "Concurso Público para cargos de nível superior, técnico e formação tecnológica",
+  "objeto": "Seleção de candidatos para provimento de cargos efetivos e formação de cadastro de reserva em diversos cargos e cursos de formação tecnológica",
+  "publico_alvo": "Candidatos em geral com requisitos específicos por cargo",
+  "vagas": "Várias vagas em cargos de nível superior, técnico e formação tecnológica, com distribuição por ampla concorrência e reservas (PPIQ, PCD, indígenas)",
+  "valor_beneficio": null,
   "cronograma": [
     {
-      "etapa": "Período de inscrição",
-      "data": "10/03/2026 a 20/03/2026"
+      "etapa": "Publicação do resultado final da análise dos recursos contra indeferimento da solicitação de isenção da taxa de inscrição",
+      "data": "01/09/2025"
     },
     {
-      "etapa": "Resultado preliminar",
-      "data": "05/04/2026"
+      "etapa": "Último dia para pagamento da taxa de inscrição",
+      "data": "09/09/2025"
+    },
+    {
+      "etapa": "Publicação do resultado preliminar das inscrições confirmadas",
+      "data": "12/09/2025"
+    },
+    {
+      "etapa": "Período de interposição de recurso do resultado preliminar",
+      "data": "15/09/2025"
+    },
+    {
+      "etapa": "Publicação do resultado final das inscrições",
+      "data": "19/09/2025"
     }
   ],
   "requisitos": [
-    "Renda familiar per capita de até 1,5 salário mínimo (p. 3)"
+    "Ter idade mínima de 18 anos (p. 20)"
   ],
   "documentos_exigidos": [
-    "Documento de identidade com foto e CPF (p. 4)"
+    "Documento de identidade civil com CPF (p. 56)"
   ],
   "criterios_selecao": [
-    "Menor renda per capita tem prioridade (p. 5)"
+    "Classificação conforme desempenho em prova objetiva e títulos (p. 56)"
   ],
-  "como_se_inscrever": "Pelo SIGAA, na aba Assistência Estudantil (p. 2)",
-  "recursos_e_contato": "Prazo de 2 dias úteis após o resultado; e-mail: ... (p. 7)"
+  "como_se_inscrever": "Pelo site da FUNCERN (https://inscricoes.funcern.org/e/ifpe-tae-2025) (p. 56)",
+  "recursos_e_contato": "Prazo de 2 dias úteis após o resultado; e-mail e site da FUNCERN (p. 56)"
 }

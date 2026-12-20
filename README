@@ -1,92 +1,112 @@
+# SmartEdital
 
-# SMART EDITAL 
+Aplicação para apoiar estudantes e candidatos na leitura e organização de editais. O projeto oferece uma interface web em Vue 3/Vite, uma API em FastAPI e uma interface alternativa em Streamlit.
 
-projeto voltado a disciplina de TOPICOS EM iNTELIGENCIA ARTIFICIAL abrangendo conceitos ensinados de tokkeninzação , embeddings, funcionamento do Transformer, engenharia de prompt e RAG. 
-O projeto foi desenvolvido utilizando a interface web do Streamlit, que permite fazer o upload de documentos em PDF, navegar por abas, visualizar dados em tabelas, baixar arquivos e interagir por um chat com respostas em streaming.
+## Funcionalidades
 
-A leitura dos arquivos PDF é realizada via PyPDFLoader do LangChain, onde o texto é extraído e dividido em trechos utilizando o RecursiveCharacterTextSplitter. Após essa divisão em chunks, inicia-se a vetorização pelo método de embeddings. Para o processamento de respostas e extração de dados, utiliza-se a API da NVIDIA (modelo LLM nvidia/nemotron-3.5-lightning-30b-a3b), com comunicação realizada através do SDK da OpenAI.
+- Importar editais em PDF, consultar os documentos processados e extrair informações estruturadas e um resumo geral.
+- Detectar editais colocados na pasta monitorada e iniciar seu processamento.
+- Fazer perguntas sobre um edital usando busca semântica (RAG) e consultar os trechos relevantes.
+- Avaliar a elegibilidade com base nos requisitos do edital e nas informações opcionais do perfil do usuário.
+- Gerar e editar um checklist de documentos, enviar arquivos para os itens e baixar o checklist em PDF.
+- Resumir atas de reunião enviadas em PDF.
+- Pré-visualizar e gerar lembretes de prazos em formato `.ics` pela API.
 
-A vetorização dos chunks e das perguntas feitas pelo usuário é realizada pelo modelo intfloat/multilingual-e5-small via sentence-transformers. Os vetores resultantes são armazenados e consultados semanticamente por distância de cosseno no banco vetorial persistente ChromaDB.
+O processamento de PDFs usa LangChain e PyPDF; a busca semântica usa embeddings `intfloat/multilingual-e5-small` e ChromaDB. As respostas e extrações com IA usam o provedor configurado no `.env` (NVIDIA por padrão).
 
-O sistema utiliza o Pydantic v2 para garantir a validação rigorosa dos esquemas JSON extraídos e o pytest para a realização de testes unitários locais sem dependência de rede.
+## Requisitos
 
-### Como Executar o Projeto:
+- Python 3.10 ou superior.
+- Node.js 22.18 ou superior (ou 24.12 ou superior) e npm, para executar o frontend. Esses requisitos acompanham a configuração do projeto frontend.
+- Uma chave de API NVIDIA para os recursos de IA, usando o provedor padrão. É possível configurar outro provedor conforme as variáveis disponíveis no `.env.example`.
 
-1. Clone o repositório
-````
-git clone https://github.com/gabriellamarinho/SmartEdital.git
+## Instalação e execução
 
-cd SmartEdital
-````
+Execute os serviços em terminais separados, a partir da pasta raiz do projeto.
 
+### 1. Backend (FastAPI)
 
-2. Crie e ative o Ambiente Virtual (venv)
+Crie e ative o ambiente virtual no Windows PowerShell:
 
-Windows (PowerShell):
-
-````
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-````
+```
 
-Windows (CMD):
-````
+No Prompt de Comando (CMD), a ativação é:
+
+```bat
 python -m venv .venv
-.venv\Scripts\activate.bat
-````
+.venv\Scripts\activate
+```
 
-Linux / macOS:
+Instale as dependências Python:
 
-````
-python3 -m venv .venv
-source .venv/bin/activate
-````
-
-3. Instale as dependências
-````
+```powershell
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-````
+```
 
-4. Configure as Variáveis de Ambiente (.env):  
+Crie o arquivo local de configuração a partir do exemplo:
 
-    Copie o arquivo de exemplo para criar a sua configuração local:
-   
-    Windows (PowerShell / CMD)
+```powershell
+Copy-Item .env.example .env
+```
 
- ````
-copy .env.example .env
-````
+Abra `.env` e informe sua chave da NVIDIA:
 
-Linux / macOS
-````
-cp .env.example .env
-````
+```dotenv
+NVIDIA_API_KEY=sua_chave_da_nvidia
+```
 
-Abra o arquivo .env gerado e insira sua chave de API da NVIDIA:
-````
-NVIDIA_API_KEY=sua_chave_da_nvidia_aqui
-````
+Não compartilhe nem publique o arquivo `.env`. Para iniciar a API:
 
-5. Inicie a aplicação Streamlit
-````
-streamlit run app/streamlit_app.py
-````
-
-Para iniciar a API FastAPI:
-````
+```powershell
 uvicorn app.main:app --reload
-````
+```
 
-### Diagnóstico do LLM (erro 400 / falha ao chamar o LLM)
+A API ficará disponível em `http://127.0.0.1:8000`. A documentação interativa dos endpoints fica em `http://127.0.0.1:8000/docs`.
 
-````
-python scripts/testar_llm.py
-````
+### 2. Frontend (Vue 3 + Vite)
 
-O script faz uma chamada real usando o mesmo cliente, provedor, modelo e chave configurados para a aplicação. Em caso de sucesso, mostra a resposta retornada pelo modelo; em caso de falha, mostra o erro informado pelo provedor. Usa somente uma mensagem fixa, não envia editais ou dados do usuário e pode consumir créditos. A suíte `pytest` é local e usa dependências simuladas para testar os fluxos do app; ela não valida a conexão com o provedor.
+Abra outro terminal, entre na pasta do frontend e instale os pacotes JavaScript:
 
-### Testes
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-````
+Abra o endereço mostrado pelo Vite (normalmente `http://localhost:5173`). Por padrão, o frontend se conecta à API em `http://127.0.0.1:8000`. Para usar outro endereço, defina `VITE_API_URL` no ambiente antes de iniciar o Vite.
+
+### Interface alternativa: Streamlit
+
+Com o ambiente virtual ativado e as dependências instaladas, execute na raiz do projeto:
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
+## Armazenamento e configuração
+
+Os dados locais da aplicação são mantidos, por padrão, em `data/`: editais monitorados, uploads, extrações, checklists e banco vetorial. O perfil é salvo em `data/perfil_usuario.json`. Os diretórios necessários são criados pela aplicação.
+
+As opções de provedor de IA, modelo, RAG e diretórios estão documentadas no arquivo `.env.example`. Edite apenas o `.env` local para personalizar a configuração.
+
+## Testes
+
+Com o ambiente virtual ativado, na raiz do projeto:
+
+```powershell
 pytest -q
-````
+```
+
+## Diagnóstico do provedor de IA
+
+Para verificar uma chamada real ao LLM com as configurações do `.env`:
+
+```powershell
+python scripts/testar_llm.py
+```
+
+O teste pode consumir créditos do provedor. A suíte `pytest` usa dependências simuladas em seus testes de fluxo e não valida a conexão externa com o LLM.
