@@ -1,9 +1,15 @@
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
-from app.core.extractor import ExtractionError
+from app.core.extractor import ExtractionError, load_saved
 from app.core.llmClient import LLMError
 from app.deps import get_llm, get_rag
-from app.schemas.chat import PerguntaRequest, RespostaPergunta
+from app.schemas.chat import (
+    AgentTurnRequest,
+    AgentTurnResponse,
+    PerguntaRequest,
+    RespostaPergunta,
+)
+from app.core.agent import AgentContext, run_agent_turn
 from app.schemas.edital import EditalExtraido, EditalResumo
 from app.tools.tools.extract import (
     carregar_edital,
@@ -78,6 +84,35 @@ def post_perguntar(doc_id: str, req: PerguntaRequest, rag=Depends(get_rag), llm=
     try:
         garantir_indexado(doc_id, rag)
         return responder_pergunta(doc_id, req.pergunta, req.historico, rag, llm)
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ExtractionError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except LLMError as e:
+        raise HTTPException(status_code=e.http_status, detail=str(e))
+
+
+@router.post("/{doc_id}/agente", response_model=AgentTurnResponse)
+def post_agente(
+    doc_id: str,
+    req: AgentTurnRequest,
+    rag=Depends(get_rag),
+    llm=Depends(get_llm),
+):
+    """Executa o laço agêntico tipado e devolve a trajetória visível da execução."""
+    try:
+        garantir_indexado(doc_id, rag)
+        edital = load_saved(doc_id)
+        history = [
+            {"role": mensagem.role, "content": mensagem.content}
+            for mensagem in req.historico
+        ]
+        return run_agent_turn(
+            req.pergunta,
+            history,
+            AgentContext(doc_id=doc_id, rag=rag, edital=edital),
+            llm,
+        )
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except ExtractionError as e:

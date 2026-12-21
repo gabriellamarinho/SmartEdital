@@ -172,6 +172,7 @@ def run_agent_turn(
     ]
     trace: List[dict] = []
     tool_calls_count = 0
+    step_count = 0
 
     for iteration in range(1, MAX_AGENT_ITERATIONS + 1):
         response = llm.complete_with_tools(messages, LLM_TOOLS)
@@ -200,7 +201,9 @@ def run_agent_turn(
             raw_arguments = _value(function, "arguments", "{}")
             call_id = _value(call, "id", f"tool-{tool_calls_count}")
             if tool_calls_count > MAX_AGENT_TOOL_CALLS:
+                step_count += 1
                 trace.append({
+                    "step": step_count,
                     "iteration": iteration,
                     "tool": name,
                     "arguments": raw_arguments,
@@ -216,7 +219,8 @@ def run_agent_turn(
             definition = _TOOLS_BY_NAME.get(name)
             if definition is None:
                 result = f"Ferramenta não permitida: {name}"
-                trace.append({"iteration": iteration, "tool": name, "arguments": raw_arguments, "result": result})
+                step_count += 1
+                trace.append({"step": step_count, "iteration": iteration, "tool": name, "arguments": raw_arguments, "result": result})
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": result})
                 continue
 
@@ -225,13 +229,16 @@ def run_agent_turn(
                 validated_args = definition.args_model.model_validate(parsed)
             except (json.JSONDecodeError, ValidationError) as error:
                 result = f"Argumentos inválidos: {error}"
-                trace.append({"iteration": iteration, "tool": name, "arguments": raw_arguments, "result": result})
+                step_count += 1
+                trace.append({"step": step_count, "iteration": iteration, "tool": name, "arguments": raw_arguments, "result": result})
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": result})
                 continue
 
             if definition.requires_confirmation:
                 pending = json.loads(definition.handler(validated_args, context))
+                step_count += 1
                 trace.append({
+                    "step": step_count,
                     "iteration": iteration,
                     "tool": name,
                     "arguments": pending,
@@ -245,7 +252,9 @@ def run_agent_turn(
                 }
 
             result = definition.handler(validated_args, context)
+            step_count += 1
             trace.append({
+                "step": step_count,
                 "iteration": iteration,
                 "tool": name,
                 "arguments": validated_args.model_dump(),

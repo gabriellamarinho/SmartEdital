@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 
 from app.core.llmClient import LLMError
 from app.deps import get_llm
@@ -140,6 +141,41 @@ def test_perguntas_indexa_pdf_sem_extracao_previa(api):
     )
     assert response.status_code == 200, response.text
     assert response.json()["resposta"].startswith("O prazo")
+
+
+def test_agente_lista_prazos_usando_schema_interno_da_extracao(api):
+    client, _, tmp = api
+    doc_id = _upload(client, tmp)
+    assert client.post(f"/editais/{doc_id}/extrair").status_code == 200
+
+    class LLMComFerramentas:
+        def __init__(self):
+            self.respostas = iter([
+                SimpleNamespace(choices=[SimpleNamespace(message={
+                    "content": None,
+                    "tool_calls": [{
+                        "id": "call-1",
+                        "type": "function",
+                        "function": {"name": "listar_prazos_edital", "arguments": "{}"},
+                    }],
+                })]),
+                SimpleNamespace(choices=[SimpleNamespace(message={
+                    "content": "O prazo está listado.",
+                    "tool_calls": [],
+                })]),
+            ])
+
+        def complete_with_tools(self, messages, tools):
+            return next(self.respostas)
+
+    app.dependency_overrides[get_llm] = LLMComFerramentas
+
+    response = client.post(
+        f"/editais/{doc_id}/agente",
+        json={"pergunta": "Quais são os prazos?"},
+    )
+    assert response.status_code == 200, response.text
+    assert "Inscrição" in response.json()["trace"][0]["result"]
 
 
 def test_checkup_e_elegibilidade_sem_extracao_retornam_409(api):

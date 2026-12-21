@@ -35,4 +35,5 @@ class LembreteRequest(BaseModel):
     data_fim: Optional[str] = None
     descricao: str = ""
     local: Optional[str] = None
+    alarme_minutos_antes: Optional[int] = Field(default=None, ge=0, le=10080)
     confirmado: bool = False

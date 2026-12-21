@@ -11,6 +11,16 @@ interface Mensagem {
   texto: string
   fontes?: FonteResposta[]
   erro?: boolean
+  trace?: EtapaRastreamento[]
+  lembrete?: Record<string, unknown>
+}
+
+interface EtapaRastreamento {
+  step: number
+  iteration: number
+  tool: string
+  arguments: unknown
+  result: string
 }
 
 const store = useEditalStore()
@@ -18,6 +28,7 @@ const pergunta = ref('')
 const enviando = ref(false)
 const mensagens = ref<Mensagem[]>([])
 const lista = ref<HTMLElement | null>(null)
+const confirmando = ref(false)
 
 async function rolarParaOFim() {
   await nextTick()
@@ -43,12 +54,22 @@ async function enviar() {
   void rolarParaOFim()
 
   try {
-    const { data } = await api.post<{ resposta: string; fontes: FonteResposta[] }>(
-      `/editais/${encodeURIComponent(docId)}/perguntar`,
+    const { data } = await api.post<{
+      answer: string
+      trace: EtapaRastreamento[]
+      iterations: number
+      pending_reminder?: Record<string, unknown> | null
+    }>(
+      `/editais/${encodeURIComponent(docId)}/agente`,
       { pergunta: texto, historico },
       { timeout: TIMEOUT_LLM },
     )
-    mensagens.value.push({ papel: 'assistant', texto: data.resposta, fontes: data.fontes })
+    mensagens.value.push({
+      papel: 'assistant',
+      texto: data.answer,
+      trace: data.trace,
+      lembrete: data.pending_reminder ?? undefined,
+    })
   } catch (error: unknown) {
     mensagens.value.push({
       papel: 'assistant',
@@ -58,6 +79,43 @@ async function enviar() {
   } finally {
     enviando.value = false
     void rolarParaOFim()
+  }
+}
+
+async function confirmarLembrete(mensagem: Mensagem) {
+  if (!mensagem.lembrete || confirmando.value) return
+  confirmando.value = true
+  try {
+    const { data } = await api.post(
+      '/lembretes/preview',
+      { ...mensagem.lembrete, confirmado: false },
+      { timeout: TIMEOUT_LLM },
+    )
+    const confirmar = window.confirm(
+      `Confirmar geração do lembrete?\n\n${JSON.stringify(data.preview, null, 2)}`,
+    )
+    if (!confirmar) return
+
+    const resposta = await api.post(
+      '/lembretes/gerar',
+      { ...mensagem.lembrete, confirmado: true },
+      { timeout: TIMEOUT_LLM, responseType: 'blob' },
+    )
+    const url = URL.createObjectURL(resposta.data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'lembrete.ics'
+    link.click()
+    URL.revokeObjectURL(url)
+    mensagem.lembrete = undefined
+  } catch (error: unknown) {
+    mensagens.value.push({
+      papel: 'assistant',
+      texto: mensagemErro(error, 'Não foi possível gerar o lembrete.'),
+      erro: true,
+    })
+  } finally {
+    confirmando.value = false
   }
 }
 
@@ -110,6 +168,31 @@ onMounted(() => store.iniciar())
               <p class="line-clamp-3">{{ fonte.trecho }}</p>
             </div>
           </details>
+          <details v-if="mensagem.trace?.length" class="mt-2 text-xs text-slate-600">
+            <summary class="cursor-pointer select-none">
+              Rastreamento · {{ mensagem.trace.length }} chamada(s)
+            </summary>
+            <div
+              v-for="etapa in mensagem.trace"
+              :key="etapa.step"
+              class="mt-2 border-l-2 border-indigo-300 pl-2"
+            >
+              <p class="font-medium">
+                Passo {{ etapa.step }} · Iteração {{ etapa.iteration }} · {{ etapa.tool }}
+              </p>
+              <pre class="whitespace-pre-wrap">{{ JSON.stringify(etapa.arguments, null, 2) }}</pre>
+              <p>{{ etapa.result }}</p>
+            </div>
+          </details>
+          <button
+            v-if="mensagem.lembrete"
+            type="button"
+            :disabled="confirmando"
+            class="mt-3 block px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-medium disabled:opacity-40"
+            @click="confirmarLembrete(mensagem)"
+          >
+            {{ confirmando ? 'Aguardando confirmação...' : 'Revisar e confirmar lembrete' }}
+          </button>
         </div>
       </div>
 
