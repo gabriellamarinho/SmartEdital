@@ -1,15 +1,13 @@
 import sys
 from pathlib import Path
 
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import numpy as np
 import pandas as pd
 import streamlit as st
 
+from app.core.agent import AgentContext, run_agent_turn
 from app.core.config import settings
-from app.core.context import format_context
 from app.core.extractor import (
     EditalExtractor,
     ExtractionError,
@@ -19,12 +17,21 @@ from app.core.extractor import (
 from app.core.llmClient import LLMClient, LLMError
 from app.core.pdfProcessor import process_pdf, save_upload
 from app.core.ragEngine import RAGEngine
-from app.prompt.systemPrompts import (
-    CHAT_SYSTEM_PROMPT,
-    build_chat_user_prompt,
-)
+from app.schemas.checkup import LembreteRequest
+from app.tools.tools.calendar import gerar_conteudo_ics
+from pydantic import ValidationError
 
 st.set_page_config(page_title=settings.PROJECT_NAME, layout="wide")
+
+
+def mostrar_rastreamento(trace, iterations):
+    with st.expander(f"Rastreamento · {len(trace)} chamada(s) · {iterations} iteração(ões)"):
+        if not trace:
+            st.caption("Nenhuma ferramenta foi necessária neste turno.")
+        for step in trace:
+            st.markdown(f"**Iteração {step['iteration']} · `{step['tool']}`**")
+            st.json(step["arguments"])
+            st.write(step["result"])
 
 
 @st.cache_resource(show_spinner="Carregando modelo de embeddings...")
@@ -48,7 +55,15 @@ except LLMError as e:
 # Estado
 # --------------------------------------------------------------------------- #
 def reset_state():
-    st.session_state.update(doc=None, edital=None, extraction_info=None, messages=[])
+    st.session_state.update(
+        doc=None,
+        edital=None,
+        extraction_info=None,
+        messages=[],
+        agent_runs=[],
+        pending_reminder=None,
+        reminder_ics=None,
+    )
 
 
 if "doc" not in st.session_state:
@@ -57,9 +72,6 @@ if "doc" not in st.session_state:
 # --------------------------------------------------------------------------- #
 # Sidebar: upload + parâmetros fixos
 # --------------------------------------------------------------------------- #
-top_k = 10
-temperature = 0.10
-
 with st.sidebar:
     st.title(f" {settings.PROJECT_NAME}")
     st.caption("Extrator e assistente de editais com RAG + LLM")
@@ -69,6 +81,9 @@ with st.sidebar:
     st.caption(f"**Embeddings:** {settings.EMBEDDING_MODEL}")
     if st.button("Limpar conversa", use_container_width=True):
         st.session_state.messages = []
+        st.session_state.agent_runs = []
+        st.session_state.pending_reminder = None
+        st.session_state.reminder_ics = None
         st.rerun()
 
 if uploaded is not None:
@@ -102,7 +117,7 @@ c3.metric("Chunks", len(doc.chunks))
 c4.metric("Índice vetorial", "novo" if st.session_state.get("indexed_now") else "reutilizado")
 
 tab_ext, tab_chat = st.tabs(
-    ["Extração estruturada", " Perguntar ao edital"]
+    ["Extração estruturada", "Agente do edital"]
 )
 
 # --------------------------------------------------------------------------- #
@@ -163,46 +178,81 @@ with tab_ext:
             st.download_button("⬇ Cronograma (CSV)", df.to_csv(index=False), f"{doc.doc_id}_cronograma.csv", "text/csv")
 
 # --------------------------------------------------------------------------- #
-# Aba 2: chat RAG
+# Aba 2: agente com ferramentas
 # --------------------------------------------------------------------------- #
 with tab_chat:
+    st.caption(
+        f"Memória curta: janela dos últimos {settings.HISTORY_TURNS} turnos "
+        f"(até {2 * settings.HISTORY_TURNS} mensagens), para limitar tokens e manter o contexto recente. "
+        "A busca RAG é uma ferramenta que o agente escolhe quando necessário."
+    )
     for m in st.session_state.messages:
         with st.chat_message(m["role"]):
             st.markdown(m["content"])
-            if m.get("sources"):
-                with st.expander("Trechos usados"):
-                    for s in m["sources"]:
-                        st.markdown(f"**Página {s['page']}** · similaridade {s['score']:.2f}")
-                        st.caption(s["text"])
+            if m.get("trace") is not None:
+                mostrar_rastreamento(m["trace"], m["iterations"])
 
-    question = st.chat_input("Ex.: Quais documentos preciso apresentar? Qual o prazo de inscrição?")
+    question = st.chat_input(
+        "Ex.: Quais documentos preciso apresentar? Qual o prazo de inscrição?",
+        disabled=st.session_state.pending_reminder is not None,
+    )
     if question:
+        history_limit = max(0, 2 * settings.HISTORY_TURNS)
+        history = [
+            {"role": m["role"], "content": m["content"]}
+            for m in st.session_state.messages
+            if m["role"] in ("user", "assistant")
+        ]
+        history = history[-history_limit:] if history_limit else []
         st.session_state.messages.append({"role": "user", "content": question})
         with st.chat_message("user"):
             st.markdown(question)
 
         with st.chat_message("assistant"):
-            results = rag.query(doc.doc_id, question, k=top_k)
-            context = format_context(results, settings.MAX_CONTEXT_CHARS)
-            history = [
-                {"role": m["role"], "content": m["content"]}
-                for m in st.session_state.messages[:-1][-2 * settings.HISTORY_TURNS :]
-            ]
-            messages = (
-                [{"role": "system", "content": CHAT_SYSTEM_PROMPT}]
-                + history
-                + [{"role": "user", "content": build_chat_user_prompt(context, question)}]
-            )
             try:
-                answer = st.write_stream(llm.stream(messages, temperature=temperature))
+                run = run_agent_turn(
+                    question,
+                    history,
+                    AgentContext(doc_id=doc.doc_id, rag=rag, edital=st.session_state.edital),
+                    llm,
+                )
+                answer = run["answer"]
+                st.markdown(answer)
+                st.session_state.pending_reminder = run["pending_reminder"]
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": answer,
+                    "trace": run["trace"],
+                    "iterations": run["iterations"],
+                })
+                st.session_state.agent_runs.append(run)
+                if run["pending_reminder"] is not None:
+                    st.session_state.reminder_ics = None
+                mostrar_rastreamento(run["trace"], run["iterations"])
             except LLMError as e:
-                answer = f" {e}"
-                st.error(answer)
-            sources = [
-                {"page": d.metadata["page"], "score": s, "text": d.page_content} for d, s in results
-            ]
-            with st.expander("Trechos usados"):
-                for s in sources:
-                    st.markdown(f"**Página {s['page']}** · similaridade {s['score']:.2f}")
-                    st.caption(s["text"])
-        st.session_state.messages.append({"role": "assistant", "content": answer, "sources": sources})
+                st.error(str(e))
+
+    if st.session_state.pending_reminder:
+        pending = st.session_state.pending_reminder
+        st.warning("O agente propôs um lembrete. Nada será gerado até sua confirmação.")
+        st.json(pending)
+        confirm_col, reject_col = st.columns(2)
+        if confirm_col.button("Confirmar e gerar .ics", type="primary"):
+            try:
+                request = LembreteRequest.model_validate({**pending, "confirmado": True})
+                st.session_state.reminder_ics = gerar_conteudo_ics(request)
+                st.session_state.pending_reminder = None
+                st.success("Lembrete gerado após sua confirmação.")
+            except (ValueError, ValidationError) as error:
+                st.error(f"Não foi possível gerar o lembrete: {error}")
+        if reject_col.button("Recusar lembrete"):
+            st.session_state.pending_reminder = None
+            st.info("A proposta de lembrete foi descartada.")
+
+    if st.session_state.reminder_ics:
+        st.download_button(
+            "Baixar lembrete .ics",
+            data=st.session_state.reminder_ics,
+            file_name="lembrete.ics",
+            mime="text/calendar",
+        )

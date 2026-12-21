@@ -92,3 +92,26 @@ def test_resposta_vazia_por_falta_de_tokens_vira_erro_claro(llm):
 def test_remove_bloco_think_da_resposta(llm):
     llm.client.chat.completions.create = lambda **kwargs: response("<think>pensando</think>{\"a\": 1}")
     assert llm.chat("oi") == '{"a": 1}'
+
+
+def test_complete_with_tools_preserva_mensagens_de_ferramenta(llm):
+    captured = {}
+    expected = response()
+
+    def create(**kwargs):
+        captured.update(kwargs)
+        return expected
+
+    llm.client.chat.completions.create = create
+    messages = [
+        {"role": "user", "content": "Pergunta"},
+        {"role": "assistant", "tool_calls": [{"id": "c1", "type": "function"}]},
+        {"role": "tool", "tool_call_id": "c1", "content": "Resultado"},
+    ]
+    tools = [{"type": "function", "function": {"name": "buscar"}}]
+
+    assert llm.complete_with_tools(messages, tools) is expected
+    assert captured["messages"] == messages
+    assert captured["tools"] == tools
+    assert captured["tool_choice"] == "auto"
+    assert captured["stream"] is False

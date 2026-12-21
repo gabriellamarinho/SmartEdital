@@ -1,0 +1,30 @@
+{
+  "numero_edital": "Edital REI/IFPE nº 036, DE 04 DE AGOSTO DE 2025",
+  "orgao": "Pró-Reitoria de Assistência Estudantil",
+  "titulo": "Auxílio Moradia 2026.1",
+  "objeto": "Concessão de auxílio financeiro a estudantes em vulnerabilidade...",
+  "publico_alvo": "Estudantes regularmente matriculados em cursos presenciais",
+  "vagas": "120 vagas",
+  "valor_beneficio": "R$ 300,00 mensais",
+  "cronograma": [
+    {
+      "etapa": "Período de inscrição",
+      "data": "10/03/2026 a 20/03/2026"
+    },
+    {
+      "etapa": "Resultado preliminar",
+      "data": "05/04/2026"
+    }
+  ],
+  "requisitos": [
+    "Renda familiar per capita de até 1,5 salário mínimo (p. 3)"
+  ],
+  "documentos_exigidos": [
+    "Documento de identidade com foto e CPF (p. 4)"
+  ],
+  "criterios_selecao": [
+    "Menor renda per capita tem prioridade (p. 5)"
+  ],
+  "como_se_inscrever": "Pelo SIGAA, na aba Assistência Estudantil (p. 2)",
+  "recursos_e_contato": "Prazo de 2 dias úteis após o resultado; e-mail: ... (p. 7)"
+}

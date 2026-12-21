@@ -7,6 +7,7 @@ Aplicação para apoiar estudantes e candidatos na leitura e organização de ed
 - Importar editais em PDF, consultar os documentos processados e extrair informações estruturadas e um resumo geral.
 - Detectar editais colocados na pasta monitorada e iniciar seu processamento.
 - Fazer perguntas sobre um edital usando busca semântica (RAG) e consultar os trechos relevantes.
+- Conversar com um agente que seleciona ferramentas tipadas, incluindo busca RAG sob demanda, consulta de dados extraídos e proposta de lembretes.
 - Avaliar a elegibilidade com base nos requisitos do edital e nas informações opcionais do perfil do usuário.
 - Gerar e editar um checklist de documentos, enviar arquivos para os itens e baixar o checklist em PDF.
 - Resumir atas de reunião enviadas em PDF.
@@ -87,11 +88,14 @@ Com o ambiente virtual ativado e as dependências instaladas, execute na raiz do
 streamlit run app/streamlit_app.py
 ```
 
+Na aba **Agente do edital**, a memória curta usa uma janela dos últimos `HISTORY_TURNS` turnos (quatro por padrão). A janela limita o contexto e o custo de tokens sem descartar as interações mais recentes. As ferramentas chamadas, seus argumentos, resultados e iterações ficam visíveis no chat. O agente pode propor um lembrete, mas o arquivo `.ics` só é gerado após confirmação explícita na interface.
+
 ## Armazenamento e configuração
 
 Os dados locais da aplicação são mantidos, por padrão, em `data/`: editais monitorados, uploads, extrações, checklists e banco vetorial. O perfil é salvo em `data/perfil_usuario.json`. Os diretórios necessários são criados pela aplicação.
 
 As opções de provedor de IA, modelo, RAG e diretórios estão documentadas no arquivo `.env.example`. Edite apenas o `.env` local para personalizar a configuração.
+Use somente dados sintéticos ou anonimizados em demonstrações e mantenha chaves de provedores exclusivamente no `.env`, que está listado no `.gitignore`.
 
 ## Testes
 

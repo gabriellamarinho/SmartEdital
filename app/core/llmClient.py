@@ -180,6 +180,31 @@ class LLMClient:
             raise LLMError(f"Falha ao chamar o LLM ({self.provider}/{self.model}): {motivo}.")
         return texto
 
+    def complete_with_tools(self, messages: List[dict], tools: List[dict]):
+        """Executa uma resposta compatível com chamadas de ferramentas OpenAI."""
+        kwargs = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": 0.1,
+            "max_tokens": 2048,
+            "stream": False,
+            "tools": tools,
+            "tool_choice": "auto",
+        }
+        if self.extra_body:
+            kwargs["extra_body"] = self.extra_body
+        try:
+            return self._criar(kwargs)
+        except Exception as error:
+            llm_error = self._as_llm_error(error)
+            log.warning(
+                "LLM tool request failed: provider=%s model=%s status=%s",
+                self.provider,
+                self.model,
+                llm_error.status_code,
+            )
+            raise llm_error from error
+
     def stream(self, messages: List[Message], temperature: float = 0.1, max_tokens: int = 2048) -> Iterator[str]:
         """Streaming token a token (usado no chat). Ignora o 'reasoning_content'."""
         try:
